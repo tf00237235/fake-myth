@@ -153,6 +153,18 @@
   }
   .example p{ font-size: 0.88rem; line-height: 1.65; margin: 0; color: var(--ink-dim); font-style: italic; }
 
+  .filter-bar{ display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+  .filter-group{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .filter-label{ font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-right: 2px; }
+  .filter-pill{
+    background: none; border: 1px solid var(--border); color: var(--ink-dim);
+    padding: 5px 13px; border-radius: 999px; font-size: 0.76rem; letter-spacing: 0.02em;
+    transition: border-color 0.15s, color 0.15s, background 0.15s;
+  }
+  .filter-pill:hover{ border-color: var(--eldritch-bright); color: var(--eldritch-bright); }
+  .filter-pill.active{ background: var(--eldritch); border-color: var(--eldritch-bright); color: #fff; }
+  .filter-empty{ color: var(--muted); font-size: 0.85rem; padding: 22px 4px; text-align: center; border: 1px dashed var(--border); border-radius: 6px; }
+
   .myth-grid{ display: grid; gap: 14px; }
 
   .myth-card{
@@ -510,6 +522,90 @@
         { id:'hero-hunt', name:{zh:'勇者的追獵', en:'The Hero\'s Hunt'}, desc:{zh:'一位得知秘密的勇者循線找到橡樹,挖出箱子,放出兔子、鴨子,逐一奪取其中之物。', en:'A hero who learned the secret tracked down the oak, dug up the chest, and released the hare and the duck in turn, seizing what each one carried.'} },
         { id:'the-needle', name:{zh:'折斷的針', en:'The Broken Needle'}, desc:{zh:'勇者取出蛋中的針,當著科謝伊的面將針尖折斷,他不死的身軀就此崩潰死去。', en:'The hero drew the needle from the egg and snapped its tip before Koschei\'s eyes; his deathless body collapsed and died on the spot.'} }
       ]
+    },
+    {
+      id: 'nuwa',
+      caseNo: 'XII—376',
+      name: { zh: '女媧補天', en: 'Nüwa Mends the Sky' },
+      origin: { zh: '中國神話', en: 'Chinese myth' },
+      summary: {
+        zh: '共工撞斷支撐天空的不周山,女媧煉石補天,斷巨龜四足撐起四方。',
+        en: 'Gonggong shattered the pillar holding up the sky, and Nüwa melted stones to mend it, propping the corners of the world on a turtle\'s severed legs.'
+      },
+      intro: {
+        zh: '水神共工與火神祝融爭鬥落敗,憤而撞向支撐天空的不周山,致使天空傾塌、大地裂開,洪水猛獸四處為害。女媧煉五色石補天,又斬斷巨龜四足撐起天空四角,平息了這場浩劫。',
+        en: 'Defeated in battle against the fire god Zhurong, the water god Gonggong smashed into Mount Buzhou, the pillar holding up the sky, in his rage. The heavens collapsed, the earth split open, and floods and monsters ravaged the land. Nüwa melted five-colored stones to patch the sky, and cut off a giant turtle\'s four legs to prop up its corners, ending the catastrophe.'
+      },
+      anchors: [
+        { id:'sky-collapse', name:{zh:'不周山崩', en:'The Fall of Mount Buzhou'}, desc:{zh:'共工戰敗後憤而撞向不周山,天柱因此折斷,天空向西北傾斜。', en:'Defeated and enraged, Gonggong rammed Mount Buzhou, snapping the pillar of heaven and tilting the sky toward the northwest.'} },
+        { id:'five-stones', name:{zh:'煉五色石', en:'The Five-Colored Stones'}, desc:{zh:'女媧揀選青、黃、赤、白、黑五色石,以爐火熔煉三萬六千五百零一日,用以修補天空的裂縫。', en:'Nüwa gathered stones of five colors — blue, yellow, red, white, black — and smelted them in her furnace for 36,501 days to seal the cracks in the sky.'} },
+        { id:'turtle-legs', name:{zh:'鼇足撐天', en:'The Turtle\'s Legs'}, desc:{zh:'補天之後天空仍嫌不穩,女媧又斬斷一隻巨龜的四足,立於大地四方作為擎天之柱。', en:'Even mended, the sky still sagged; Nüwa severed the four legs of a giant turtle and planted them at the four corners of the earth as pillars to hold it up.'} }
+      ]
+    },
+    {
+      id: 'pandora',
+      caseNo: 'XV—045',
+      name: { zh: '潘朵拉的罈子', en: 'Pandora\'s Jar' },
+      origin: { zh: '希臘神話', en: 'Greek myth' },
+      summary: {
+        zh: '普羅米修斯盜火予人類,宙斯以一名女子與一只禁止開啟的罈子作為報復。',
+        en: 'Prometheus stole fire for mortals, and Zeus answered with a woman and a jar she was forbidden to open.'
+      },
+      intro: {
+        zh: '普羅米修斯從奧林帕斯盜取天火贈予人類,宙斯震怒,命工匠打造出第一位凡間女子潘朵拉,賦予她無法抑制的好奇心,並讓她帶著一只裝滿災禍的罈子下凡,只留下一句「絕對不可打開」的警告。',
+        en: 'After Prometheus stole fire from Olympus and gave it to mortals, a furious Zeus had the first mortal woman, Pandora, fashioned and given an uncontrollable curiosity. He sent her down to earth bearing a jar filled with every affliction, with only one warning: never open it.'
+      },
+      anchors: [
+        { id:'prometheus-fire', name:{zh:'普羅米修斯的火', en:'Prometheus\'s Fire'}, desc:{zh:'普羅米修斯不顧宙斯禁令,將天火藏於茴香莖中偷渡給人類,因此被鎖上高加索山受罰。', en:'Defying Zeus\'s ban, Prometheus smuggled heavenly fire to mortals hidden in a fennel stalk — and was chained to a Caucasian cliff for it.'} },
+        { id:'pandora-creation', name:{zh:'潘朵拉的誕生', en:'Pandora\'s Making'}, desc:{zh:'眾神合力打造出潘朵拉,各自賦予她一項天賦:美貌、口才、音樂,以及宙斯暗中植入的無窮好奇心。', en:'The gods shaped Pandora together, each granting her a gift — beauty, eloquence, music — and Zeus secretly planted in her an insatiable curiosity.'} },
+        { id:'the-jar', name:{zh:'禁止開啟的罈子', en:'The Forbidden Jar'}, desc:{zh:'潘朵拉帶著一只密封的罈子下凡,內裡裝著各種災禍與疾病,她被嚴格告誡絕對不可打開。', en:'Pandora descended carrying a sealed jar containing every plague and disease, under strict orders never to lift its lid.'} },
+        { id:'hope-remains', name:{zh:'留在罈底的希望', en:'The Hope Left at the Bottom'}, desc:{zh:'好奇心終使潘朵拉打開罈子,災禍傾巢而出散佈人間;她驚慌蓋上罈蓋時,只留下「希望」困在罈底。', en:'Curiosity finally won, and Pandora lifted the lid — every affliction poured out into the world. When she clapped it shut in panic, only Hope remained trapped inside.'} }
+      ]
+    },
+    {
+      id: 'persephone',
+      caseNo: 'XIII—210',
+      name: { zh: '波瑟芬妮與狄蜜特', en: 'Persephone & Demeter' },
+      origin: { zh: '希臘神話', en: 'Greek myth' },
+      summary: {
+        zh: '冥王擄走穀物女神之女,六顆石榴籽,換來大地一年一度的枯榮。',
+        en: 'The lord of the dead took the harvest goddess\'s daughter, and a few pomegranate seeds bought the earth its yearly death and rebirth.'
+      },
+      intro: {
+        zh: '黑帝斯趁波瑟芬妮在原野採花時,自地底裂縫駕車而出將她擄入冥界為后。母親狄蜜特遍尋女兒不獲,悲傷與憤怒使大地寸草不生。宙斯介入調停,卻因波瑟芬妮已在冥界吃下幾顆石榴籽而留下後患。',
+        en: 'As Persephone gathered flowers in a meadow, Hades burst up through a crack in the earth and dragged her down to be his queen. Her mother Demeter searched the world in vain, and her grief and rage left the earth barren. Zeus intervened — but Persephone had already eaten a few pomegranate seeds in the underworld, and that could not be undone.'
+      },
+      anchors: [
+        { id:'abduction', name:{zh:'大地的裂開', en:'The Earth Splits Open'}, desc:{zh:'波瑟芬妮正採摘水仙花時,地面驟然裂開,黑帝斯乘著黑色馬車將她拖入地底。', en:'As Persephone reached for a narcissus, the ground tore open and Hades, on his dark chariot, dragged her beneath it.'} },
+        { id:'demeter-grief', name:{zh:'狄蜜特的枯萎之怒', en:'Demeter\'s Withering Rage'}, desc:{zh:'狄蜜特化身老婦遍尋人間,尋女未果後拒絕再使穀物生長,飢荒因此籠罩大地。', en:'Disguised as an old woman, Demeter searched the earth in vain; when she gave up, she let every crop wither, and famine spread over the world.'} },
+        { id:'pomegranate-seeds', name:{zh:'石榴籽', en:'The Pomegranate Seeds'}, desc:{zh:'黑帝斯趁波瑟芬妮將被釋放前,誘她吃下幾顆石榴籽——凡在冥界進食者,終究無法徹底離開。', en:'Just before her release, Hades offered Persephone a few pomegranate seeds — and whoever eats in the underworld can never fully leave it.'} },
+        { id:'the-bargain', name:{zh:'宙斯的裁決', en:'Zeus\'s Ruling'}, desc:{zh:'宙斯裁定,波瑟芬妮因吃下的種子數,一年中須有數月留在冥界為后,其餘時間可返回人間與母親團聚。', en:'Zeus ruled that, for the seeds she had eaten, Persephone must spend part of each year as queen of the dead, and the rest returning to her mother above.'} },
+        { id:'spring-return', name:{zh:'她歸來時的春天', en:'The Spring of Her Return'}, desc:{zh:'每當波瑟芬妮重返人間,狄蜜特便欣喜讓大地甦醒,萬物抽芽,是為春天。', en:'Each time Persephone returns to the world above, Demeter\'s joy wakes the land into bud and bloom — and spring begins.'} },
+        { id:'winter-descent', name:{zh:'她下冥時的寒冬', en:'The Winter of Her Descent'}, desc:{zh:'每當波瑟芬妮重返冥界為后,狄蜜特便任由大地枯萎結霜,是為寒冬。', en:'Each time Persephone descends again to rule beside Hades, Demeter lets the earth wither and frost over — and winter falls.'} }
+      ]
+    },
+    {
+      id: 'troy',
+      caseNo: 'XVI—682',
+      name: { zh: '特洛伊木馬', en: 'The Trojan Horse' },
+      origin: { zh: '希臘神話', en: 'Greek myth' },
+      summary: {
+        zh: '十年圍城未破的特洛伊,終究敗給了一匹獻給神明、腹中藏滿士兵的木馬。',
+        en: 'Ten years of siege could not break Troy — a wooden horse offered to the gods, hollow and full of soldiers, finally did.'
+      },
+      intro: {
+        zh: '希臘聯軍圍攻特洛伊十年未能攻破城池,最終獻計打造一匹巨大的木馬,佯稱是獻給雅典娜的贖罪祭品,實則腹中暗藏精銳士兵,大軍則假意撤退登船離去。',
+        en: 'After ten fruitless years besieging Troy, the Greek armies built an enormous wooden horse, claiming it as an offering to Athena to atone for their war — while hiding their best soldiers inside its hollow belly and pretending to sail away in retreat.'
+      },
+      anchors: [
+        { id:'ten-year-siege', name:{zh:'十年的僵局', en:'The Ten-Year Stalemate'}, desc:{zh:'希臘聯軍圍攻特洛伊城整整十年,城牆始終未能攻破,雙方死傷無數卻僵持不下。', en:'For ten full years the Greek armies besieged Troy\'s walls without breaking them, both sides bleeding in a stalemate neither could end.'} },
+        { id:'the-wooden-horse', name:{zh:'木馬的建造', en:'The Building of the Horse'}, desc:{zh:'奧德修斯獻計,命人建造一匹中空的巨大木馬,對外宣稱是獻給雅典娜以求平安返鄉的贖罪祭品。', en:'On Odysseus\'s counsel, the Greeks built a hollow wooden horse, announcing it as an offering to Athena to win safe passage home.'} },
+        { id:'sinon-the-liar', name:{zh:'辛農的謊言', en:'Sinon\'s Lie'}, desc:{zh:'希臘人留下辛農佯裝被同袍拋棄,向特洛伊人哭訴木馬的來歷,成功取信於城中守衛。', en:'The Greeks left behind Sinon, who feigned abandonment by his own comrades and tearfully spun a story about the horse that won the Trojans\' trust.'} },
+        { id:'laocoon-warning', name:{zh:'拉奧孔的警告', en:'Laocoön\'s Warning'}, desc:{zh:'祭司拉奧孔警告特洛伊人切勿將木馬帶入城內,話音未落便有兩條海蛇從海中竄出,將他與兩名兒子活活絞殺。', en:'The priest Laocoön warned the Trojans never to bring the horse inside the walls — and before he finished speaking, two sea serpents rose from the water and strangled him and his two sons to death.'} },
+        { id:'the-horse-enters', name:{zh:'木馬入城', en:'The Horse Enters the City'}, desc:{zh:'特洛伊人認定木馬是神聖的戰利品,拆毀部分城牆,將它歡慶著拖入城中廣場。', en:'Convinced the horse was a sacred trophy, the Trojans tore down part of their own wall and dragged it, amid celebration, into the city square.'} },
+        { id:'night-ambush', name:{zh:'深夜的伏兵', en:'The Ambush in the Night'}, desc:{zh:'待特洛伊人酒醉沉睡,藏於木馬腹中的希臘精銳士兵悄悄爬出,打開城門迎入早已潛回的大軍。', en:'Once the Trojans had drunk themselves to sleep, the Greek soldiers hidden in the horse\'s belly climbed out and threw open the gates to the army that had quietly sailed back.'} },
+        { id:'the-fall', name:{zh:'特洛伊的陷落', en:'The Fall of Troy'}, desc:{zh:'希臘大軍自城內殺出,特洛伊在一夜之間淪陷焚毀,十年的圍城終於以背叛告終。', en:'The Greek army struck from within, and Troy fell and burned in a single night — ten years of siege ended, in the end, by betrayal.'} }
+      ]
     }
   ];
 
@@ -522,6 +618,13 @@
       exampleLabel: '填寫範例',
       exampleIn: '例如,面對「金箭」這段殘缺的記載,你可以這樣補完:「金箭讓人墜入愛情,是一種幸福的意外。」',
       chooseMyth: '選擇一則待修復的神話',
+      filterAllLabel: '全部',
+      filterOriginLabel: '神話體系',
+      filterStatusLabel: '狀態',
+      statusUntouched: '未開始',
+      statusInProgress: '修復中',
+      statusSealed: '已封存',
+      filterEmptyMsg: '沒有符合篩選條件的神話案卷。',
       caseNoLabel: '案號',
       beginBtn: '起始修復',
       backBtn: '返回索引',
@@ -568,6 +671,13 @@
       exampleLabel: 'How to fill one in',
       exampleIn: 'For instance, given the damaged record on "The Gold Arrow," you might complete it like this: "The gold arrow makes people fall in love — a happy accident."',
       chooseMyth: 'Choose a myth to restore',
+      filterAllLabel: 'All',
+      filterOriginLabel: 'Tradition',
+      filterStatusLabel: 'Status',
+      statusUntouched: 'Not started',
+      statusInProgress: 'In progress',
+      statusSealed: 'Sealed',
+      filterEmptyMsg: 'No case files match these filters.',
       caseNoLabel: 'Case No.',
       beginBtn: 'Begin Restoration',
       backBtn: 'Back to index',
@@ -610,6 +720,7 @@
 
   let state = { lang: 'zh', screen: 'index', activeMyth: null, consumed: {}, finale: {}, archive: [] };
   let openAnchor = null;
+  let filters = { origin: 'all', status: 'all' };
 
   const sampleReady = (window.claude && window.claude.use)
     ? window.claude.use('sample').catch(() => null)
@@ -879,6 +990,48 @@
     return c ? Object.keys(c).length : 0;
   }
 
+  function originKey(myth){ return myth.origin.en; }
+
+  function mythStatus(myth){
+    const fin = state.finale[myth.id];
+    if(fin && fin.status === 'done') return 'sealed';
+    return sealedCount(myth.id) > 0 ? 'inprogress' : 'untouched';
+  }
+
+  function renderFilterBar(){
+    const bar = document.createElement('div'); bar.className = 'filter-bar';
+
+    function makePill(label, active, onClick){
+      const pill = document.createElement('button');
+      pill.className = 'filter-pill' + (active ? ' active' : '');
+      pill.textContent = label;
+      pill.addEventListener('click', onClick);
+      return pill;
+    }
+
+    const origins = Array.from(new Set(MYTHS.map(originKey)));
+    const originGroup = document.createElement('div'); originGroup.className = 'filter-group';
+    const originLabel = document.createElement('span'); originLabel.className = 'filter-label'; originLabel.textContent = t('filterOriginLabel');
+    originGroup.appendChild(originLabel);
+    originGroup.appendChild(makePill(t('filterAllLabel'), filters.origin === 'all', () => { filters.origin = 'all'; render(); }));
+    origins.forEach(key => {
+      const sample = MYTHS.find(m => originKey(m) === key);
+      originGroup.appendChild(makePill(L(sample.origin), filters.origin === key, () => { filters.origin = key; render(); }));
+    });
+    bar.appendChild(originGroup);
+
+    const statusGroup = document.createElement('div'); statusGroup.className = 'filter-group';
+    const statusLabel = document.createElement('span'); statusLabel.className = 'filter-label'; statusLabel.textContent = t('filterStatusLabel');
+    statusGroup.appendChild(statusLabel);
+    statusGroup.appendChild(makePill(t('filterAllLabel'), filters.status === 'all', () => { filters.status = 'all'; render(); }));
+    [['untouched', 'statusUntouched'], ['inprogress', 'statusInProgress'], ['sealed', 'statusSealed']].forEach(([key, strKey]) => {
+      statusGroup.appendChild(makePill(t(strKey), filters.status === key, () => { filters.status = key; render(); }));
+    });
+    bar.appendChild(statusGroup);
+
+    return bar;
+  }
+
   function renderIndex(){
     const frag = document.createDocumentFragment();
     frag.appendChild(renderIntro());
@@ -888,10 +1041,23 @@
     heading.textContent = t('chooseMyth');
     frag.appendChild(heading);
 
+    frag.appendChild(renderFilterBar());
+
     const grid = document.createElement('div');
     grid.className = 'myth-grid';
 
-    MYTHS.forEach(myth => {
+    const visibleMyths = MYTHS.filter(myth => {
+      if(filters.origin !== 'all' && originKey(myth) !== filters.origin) return false;
+      if(filters.status !== 'all' && mythStatus(myth) !== filters.status) return false;
+      return true;
+    });
+
+    if(!visibleMyths.length){
+      const empty = document.createElement('p'); empty.className = 'filter-empty'; empty.textContent = t('filterEmptyMsg');
+      grid.appendChild(empty);
+    }
+
+    visibleMyths.forEach(myth => {
       const card = document.createElement('div');
       card.className = 'myth-card';
 
