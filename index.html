@@ -233,6 +233,9 @@
   }
   .anchor-card[data-state="filed"]{ border-color: #3a2230; background: linear-gradient(180deg, var(--surface), #180e14); }
 
+  .seal-cta-row{ display: flex; justify-content: center; margin: 8px 0 28px; }
+  .seal-cta{ padding: 12px 32px; font-size: 0.92rem; letter-spacing: 0.08em; }
+
   .anchor-head{ display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
   .anchor-name{ font-family: var(--font-display); font-size: 1.02rem; letter-spacing: 0.02em; }
   .anchor-stamp{
@@ -403,6 +406,7 @@
       placeholder: '寫下你對這個片段的理解……',
       submitBtn: '呈交詮釋',
       cancelBtn: '取消',
+      sealCtaBtn: '開始解讀',
       filedStamp: '已記錄',
       sealedStamp: '已封存',
       yourText: '你的詮釋',
@@ -422,7 +426,7 @@
       dLabelContent: '內容說明',
       disclaimerContent: '本頁的詮釋與結案報告皆為 AI 即時生成的虛構創作,僅供娛樂,不代表任何真實宗教、文化或神話傳統的正式解讀,亦不構成任何形式的建議。',
       dLabelUsage: '用量說明',
-      disclaimerUsage: '按下最後一個錨點的「呈交詮釋」後,頁面會即時呼叫 Claude 生成結案報告——這次呼叫的用量,算在你自己 claude.ai 帳號的額度與速率限制裡,跟你平常在對話框輸入訊息完全一樣,不會算在任何其他人身上。每則神話全部填完只會呼叫一次;呼叫前瀏覽器一定會先跳出授權提示,必須由你本人按下同意,系統才會真正發出請求、開始計入用量。',
+      disclaimerUsage: '所有錨點都填完後,畫面上會出現「開始解讀」按鈕;按下它,頁面才會呼叫 Claude 生成結案報告——這次呼叫的用量,算在你自己 claude.ai 帳號的額度與速率限制裡,跟你平常在對話框輸入訊息完全一樣,不會算在任何其他人身上。每則神話最多只會呼叫一次;呼叫前瀏覽器一定會先跳出授權提示,必須由你本人按下同意,系統才會真正發出請求、開始計入用量。',
       dLabelPrivacy: '隱私提醒',
       disclaimerPrivacy: '請勿輸入真實姓名、聯絡方式或其他個人敏感資訊。',
       dLabelSync: '同步狀態',
@@ -448,6 +452,7 @@
       placeholder: 'Write down how you understand this fragment…',
       submitBtn: 'Submit interpretation',
       cancelBtn: 'Cancel',
+      sealCtaBtn: 'Begin interpretation',
       filedStamp: 'Filed',
       sealedStamp: 'Sealed',
       yourText: 'Your interpretation',
@@ -467,7 +472,7 @@
       dLabelContent: 'Content note',
       disclaimerContent: 'The interpretations and closing reports on this page are fictional content generated live by an AI, for entertainment only \u2014 they do not represent an authoritative account of any real religion, culture, or mythological tradition, and do not constitute advice of any kind.',
       dLabelUsage: 'Usage note',
-      disclaimerUsage: 'Submitting the last fragment of a myth makes the page call Claude live to generate the closing report. That call\u2019s usage counts against your own claude.ai account\u2019s quota and rate limits \u2014 exactly like typing a message yourself \u2014 and never against anyone else\u2019s. It happens at most once per completed myth. Your browser will always prompt you for permission first; nothing is sent, and no usage is counted, until you personally approve it.',
+      disclaimerUsage: 'Once every fragment is filled in, a "Begin interpretation" button appears; pressing it is what makes the page call Claude live to generate the closing report. That call\u2019s usage counts against your own claude.ai account\u2019s quota and rate limits \u2014 exactly like typing a message yourself \u2014 and never against anyone else\u2019s. It happens at most once per myth. Your browser will always prompt you for permission first; nothing is sent, and no usage is counted, until you personally approve it.',
       dLabelPrivacy: 'Privacy note',
       disclaimerPrivacy: 'Do not enter real names, contact details, or other sensitive personal information.',
       dLabelSync: 'Sync status',
@@ -862,6 +867,14 @@
       frag.appendChild(renderAnchorCard(myth, anchor));
     });
 
+    if(n === myth.anchors.length && !state.finale[myth.id]){
+      const sealRow = document.createElement('div'); sealRow.className = 'seal-cta-row';
+      const sealBtn = document.createElement('button'); sealBtn.className = 'btn primary seal-cta'; sealBtn.textContent = t('sealCtaBtn');
+      sealBtn.addEventListener('click', () => { sealMyth(myth); });
+      sealRow.appendChild(sealBtn);
+      frag.appendChild(sealRow);
+    }
+
     return frag;
   }
 
@@ -928,10 +941,6 @@
     openAnchor = null;
     render();
     pushProgress();
-
-    if(sealedCount(myth.id) === myth.anchors.length){
-      sealMyth(myth);
-    }
   }
 
   async function sealMyth(myth){
