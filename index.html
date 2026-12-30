@@ -519,7 +519,18 @@
   function mergeArchives(a, b){
     const map = new Map();
     (a || []).concat(b || []).forEach((e) => { if(e && e.id) map.set(e.id, e); });
-    return Array.from(map.values()).sort((x, y) => (y.sealedAt || 0) - (x.sealedAt || 0)).slice(0, 20);
+    let list = Array.from(map.values());
+    // Collapse near-duplicate entries left over from before the multi-tab
+    // guard existed: same myth, same generated text, different id. Keep
+    // only the oldest copy.
+    const bySignature = new Map();
+    list.forEach((e) => {
+      const sig = e.mythId + '\u0001' + (e.text || '').trim();
+      const prev = bySignature.get(sig);
+      if(!prev || (e.sealedAt || 0) < (prev.sealedAt || 0)) bySignature.set(sig, e);
+    });
+    list = Array.from(bySignature.values());
+    return list.sort((x, y) => (y.sealedAt || 0) - (x.sealedAt || 0)).slice(0, 20);
   }
 
   function cloneData(d){
@@ -584,6 +595,7 @@
       if(archiveSnap.exists){
         const d = cloneData(archiveSnap.data());
         state.archive = mergeArchives(state.archive, d.entries);
+        if(state.archive.length !== (d.entries || []).length) pushArchive();
       }
     }catch(e){}
 
@@ -601,7 +613,9 @@
     archiveDocRef().onSnapshot((snap) => {
       if(!snap.exists) return;
       const d = cloneData(snap.data());
-      state.archive = mergeArchives(state.archive, d.entries);
+      const merged = mergeArchives(state.archive, d.entries);
+      state.archive = merged;
+      if(merged.length !== (d.entries || []).length) pushArchive();
       safeRender();
     }, () => {});
   }
