@@ -522,6 +522,11 @@
     return Array.from(map.values()).sort((x, y) => (y.sealedAt || 0) - (x.sealedAt || 0)).slice(0, 20);
   }
 
+  function cloneData(d){
+    try{ return typeof structuredClone === 'function' ? structuredClone(d) : JSON.parse(JSON.stringify(d)); }
+    catch(e){ try{ return JSON.parse(JSON.stringify(d)); }catch(e2){ return d; } }
+  }
+
   function sanitizeFinale(finale){
     const out = {};
     Object.keys(finale || {}).forEach((id) => {
@@ -572,12 +577,12 @@
         archiveDocRef().get()
       ]);
       if(progressSnap.exists){
-        const d = progressSnap.data();
+        const d = cloneData(progressSnap.data());
         if(d.consumed) state.consumed = d.consumed;
         if(d.finale) state.finale = sanitizeFinale(d.finale);
       }
       if(archiveSnap.exists){
-        const d = archiveSnap.data();
+        const d = cloneData(archiveSnap.data());
         state.archive = mergeArchives(state.archive, d.entries);
       }
     }catch(e){}
@@ -587,7 +592,7 @@
 
     progressDocRef().onSnapshot((snap) => {
       if(!snap.exists) return;
-      const d = snap.data();
+      const d = cloneData(snap.data());
       if(d.consumed) state.consumed = d.consumed;
       if(d.finale) state.finale = sanitizeFinale(d.finale);
       safeRender();
@@ -595,7 +600,7 @@
 
     archiveDocRef().onSnapshot((snap) => {
       if(!snap.exists) return;
-      const d = snap.data();
+      const d = cloneData(snap.data());
       state.archive = mergeArchives(state.archive, d.entries);
       safeRender();
     }, () => {});
