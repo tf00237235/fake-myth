@@ -921,10 +921,18 @@
   }
 
   async function sealMyth(myth){
+    // Guard against two open tabs/devices both completing the same myth's
+    // last anchor around the same time: if this myth is already pending or
+    // done (known locally, including via a sync update from another tab),
+    // don't start a second, redundant AI call and archive entry.
+    const existing = state.finale[myth.id];
+    if(existing && (existing.status === 'pending' || existing.status === 'done')) return;
+
     const entries = myth.anchors.map(a => ({ name: a.name, desc: a.desc, input: state.consumed[myth.id][a.id].input }));
     const prompt = buildFinalePrompt(myth, entries);
     state.finale[myth.id] = { status: 'pending', text: '' };
     render();
+    pushProgress();
 
     const sample = await sampleReady;
     if(!sample){
