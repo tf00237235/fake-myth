@@ -543,17 +543,26 @@
     archiveChain = archiveChain.then(() => archiveDocRef().set(data)).catch(() => {});
   }
 
+  // A sync event (initial load or a live update from another device) must
+  // never yank the DOM out from under a field the viewer is mid-typing in:
+  // render() fully rebuilds the page, which would empty an open textarea.
+  // So sync-driven updates always merge into `state`, but only re-render
+  // immediately when no anchor's input box is open; otherwise the merged
+  // state is picked up by the render that already happens when the viewer
+  // submits or cancels that box.
+  function safeRender(){ if(!openAnchor) render(); }
+
   async function initSync(){
-    if(!(window.claude && window.claude.use)){ syncState = 'off'; render(); return; }
+    if(!(window.claude && window.claude.use)){ syncState = 'off'; safeRender(); return; }
     const [db, user] = await Promise.all([
       window.claude.use('db').catch(() => null),
       window.claude.use('user').catch(() => null)
     ]);
-    if(!db || !user){ syncState = 'off'; render(); return; }
+    if(!db || !user){ syncState = 'off'; safeRender(); return; }
 
     let id = null;
     try{ id = await user.id(); }catch(e){ id = null; }
-    if(!id){ syncState = 'off'; render(); return; }
+    if(!id){ syncState = 'off'; safeRender(); return; }
 
     dbRef = db; syncUid = id;
 
@@ -574,21 +583,21 @@
     }catch(e){}
 
     syncState = 'on';
-    render();
+    safeRender();
 
     progressDocRef().onSnapshot((snap) => {
       if(!snap.exists) return;
       const d = snap.data();
       if(d.consumed) state.consumed = d.consumed;
       if(d.finale) state.finale = sanitizeFinale(d.finale);
-      render();
+      safeRender();
     }, () => {});
 
     archiveDocRef().onSnapshot((snap) => {
       if(!snap.exists) return;
       const d = snap.data();
       state.archive = mergeArchives(state.archive, d.entries);
-      render();
+      safeRender();
     }, () => {});
   }
 
