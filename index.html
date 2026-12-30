@@ -424,7 +424,11 @@
       dLabelUsage: '用量說明',
       disclaimerUsage: '按下最後一個錨點的「呈交詮釋」後,頁面會即時呼叫 Claude 生成結案報告——這次呼叫的用量,算在你自己 claude.ai 帳號的額度與速率限制裡,跟你平常在對話框輸入訊息完全一樣,不會算在任何其他人身上。每則神話全部填完只會呼叫一次;呼叫前瀏覽器一定會先跳出授權提示,必須由你本人按下同意,系統才會真正發出請求、開始計入用量。',
       dLabelPrivacy: '隱私提醒',
-      disclaimerPrivacy: '請勿輸入真實姓名、聯絡方式或其他個人敏感資訊。'
+      disclaimerPrivacy: '請勿輸入真實姓名、聯絡方式或其他個人敏感資訊。',
+      dLabelSync: '同步狀態',
+      syncCheckingMsg: '正在確認是否可跨裝置同步……',
+      syncOnMsg: '已連接帳號同步:你的填寫進度與案卷典藏會保存在你的 claude.ai 帳號上,用同一帳號登入其他裝置即可看到。',
+      syncOffMsg: '目前尚未連接帳號同步,進度僅保存在這台裝置的瀏覽器中(清除瀏覽資料或換瀏覽器會遺失)。'
     },
     en: {
       title: 'The Whispering Archive', tagline: 'Mythic Re-Filing Initiative',
@@ -465,7 +469,11 @@
       dLabelUsage: 'Usage note',
       disclaimerUsage: 'Submitting the last fragment of a myth makes the page call Claude live to generate the closing report. That call\u2019s usage counts against your own claude.ai account\u2019s quota and rate limits \u2014 exactly like typing a message yourself \u2014 and never against anyone else\u2019s. It happens at most once per completed myth. Your browser will always prompt you for permission first; nothing is sent, and no usage is counted, until you personally approve it.',
       dLabelPrivacy: 'Privacy note',
-      disclaimerPrivacy: 'Do not enter real names, contact details, or other sensitive personal information.'
+      disclaimerPrivacy: 'Do not enter real names, contact details, or other sensitive personal information.',
+      dLabelSync: 'Sync status',
+      syncCheckingMsg: 'Checking whether cross-device sync is available\u2026',
+      syncOnMsg: 'Connected to account sync: your filled-in progress and Case Archive are saved to your claude.ai account, and will show up when you sign in on another device.',
+      syncOffMsg: 'Not connected to account sync right now \u2014 progress is saved only in this device\u2019s browser (clearing browser data or switching browsers will lose it).'
     }
   };
 
@@ -497,6 +505,91 @@
     try{
       localStorage.setItem(LOCAL_KEY, JSON.stringify(persistSnapshot()));
     }catch(e){}
+  }
+
+  let syncState = 'checking';
+  let dbRef = null;
+  let syncUid = null;
+  let progressChain = Promise.resolve();
+  let archiveChain = Promise.resolve();
+
+  function progressDocRef(){ return dbRef.doc('data/users/' + syncUid + '/progress'); }
+  function archiveDocRef(){ return dbRef.doc('data/users/' + syncUid + '/archive'); }
+
+  function mergeArchives(a, b){
+    const map = new Map();
+    (a || []).concat(b || []).forEach((e) => { if(e && e.id) map.set(e.id, e); });
+    return Array.from(map.values()).sort((x, y) => (y.sealedAt || 0) - (x.sealedAt || 0)).slice(0, 20);
+  }
+
+  function sanitizeFinale(finale){
+    const out = {};
+    Object.keys(finale || {}).forEach((id) => {
+      const f = finale[id];
+      out[id] = (f && f.status === 'pending') ? { status: 'error', text: t('interruptedMsg') } : f;
+    });
+    return out;
+  }
+
+  function pushProgress(){
+    if(!dbRef || !syncUid) return;
+    const data = { consumed: state.consumed, finale: state.finale };
+    progressChain = progressChain.then(() => progressDocRef().set(data)).catch(() => {});
+  }
+
+  function pushArchive(){
+    if(!dbRef || !syncUid) return;
+    const data = { entries: state.archive };
+    archiveChain = archiveChain.then(() => archiveDocRef().set(data)).catch(() => {});
+  }
+
+  async function initSync(){
+    if(!(window.claude && window.claude.use)){ syncState = 'off'; render(); return; }
+    const [db, user] = await Promise.all([
+      window.claude.use('db').catch(() => null),
+      window.claude.use('user').catch(() => null)
+    ]);
+    if(!db || !user){ syncState = 'off'; render(); return; }
+
+    let id = null;
+    try{ id = await user.id(); }catch(e){ id = null; }
+    if(!id){ syncState = 'off'; render(); return; }
+
+    dbRef = db; syncUid = id;
+
+    try{
+      const [progressSnap, archiveSnap] = await Promise.all([
+        progressDocRef().get(),
+        archiveDocRef().get()
+      ]);
+      if(progressSnap.exists){
+        const d = progressSnap.data();
+        if(d.consumed) state.consumed = d.consumed;
+        if(d.finale) state.finale = sanitizeFinale(d.finale);
+      }
+      if(archiveSnap.exists){
+        const d = archiveSnap.data();
+        state.archive = mergeArchives(state.archive, d.entries);
+      }
+    }catch(e){}
+
+    syncState = 'on';
+    render();
+
+    progressDocRef().onSnapshot((snap) => {
+      if(!snap.exists) return;
+      const d = snap.data();
+      if(d.consumed) state.consumed = d.consumed;
+      if(d.finale) state.finale = sanitizeFinale(d.finale);
+      render();
+    }, () => {});
+
+    archiveDocRef().onSnapshot((snap) => {
+      if(!snap.exists) return;
+      const d = snap.data();
+      state.archive = mergeArchives(state.archive, d.entries);
+      render();
+    }, () => {});
   }
 
   function formatDate(ts){
@@ -806,6 +899,7 @@
     state.consumed[myth.id][anchor.id] = { input: text };
     openAnchor = null;
     render();
+    pushProgress();
 
     if(sealedCount(myth.id) === myth.anchors.length){
       sealMyth(myth);
@@ -822,6 +916,7 @@
     if(!sample){
       state.finale[myth.id] = { status: 'unavailable', text: '' };
       render();
+      pushProgress();
       return;
     }
 
@@ -838,10 +933,13 @@
       state.archive.unshift({ id: Date.now() + '-' + Math.random().toString(36).slice(2,7), mythId: myth.id, text: finalText, sealedAt: Date.now() });
       if(state.archive.length > 20) state.archive.length = 20;
       render();
+      pushProgress();
+      pushArchive();
     }catch(err){
       const msg = (err && err.code === 'rate_limited') ? t('rateLimited') : t('errGeneric');
       state.finale[myth.id] = { status: 'error', text: msg };
       render();
+      pushProgress();
     }
   }
 
@@ -887,6 +985,7 @@
         delete state.consumed[myth.id];
         delete state.finale[myth.id];
         render();
+        pushProgress();
       });
       const toIndex = document.createElement('button'); toIndex.className = 'btn'; toIndex.textContent = t('indexBtn');
       toIndex.addEventListener('click', () => {
@@ -917,6 +1016,13 @@
     usageBox.appendChild(usageLbl); usageBox.appendChild(usageText);
     footer.appendChild(usageBox);
 
+    const syncBox = document.createElement('div'); syncBox.className = 'usage-note';
+    const syncLbl = document.createElement('div'); syncLbl.className = 'd-label'; syncLbl.textContent = t('dLabelSync');
+    const syncText = document.createElement('p');
+    syncText.textContent = syncState === 'on' ? t('syncOnMsg') : (syncState === 'checking' ? t('syncCheckingMsg') : t('syncOffMsg'));
+    syncBox.appendChild(syncLbl); syncBox.appendChild(syncText);
+    footer.appendChild(syncBox);
+
     const privacyP = document.createElement('p');
     const privacyLbl = document.createElement('span'); privacyLbl.className = 'd-label'; privacyLbl.textContent = t('dLabelPrivacy');
     privacyP.appendChild(privacyLbl);
@@ -944,6 +1050,8 @@
   if(hot && hot.snapshot) hot.snapshot(() => persistSnapshot());
   if(hot && hot.ready) hot.ready((d) => boot((d && Object.keys(d).length) ? d : loadLocal()));
   else boot((hot && hot.data) || loadLocal());
+
+  initSync();
 
 })();
 </script>
