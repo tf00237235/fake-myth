@@ -407,6 +407,7 @@
       sealedStamp: '已封存',
       yourText: '你的詮釋',
       noSample: '結案報告需要連接 Claude 才能生成。請在已發布的頁面中授權存取後再試一次。',
+      interruptedMsg: '比對過程中斷(可能是分頁被重新整理或關閉)。請重新嘗試。',
       rateLimited: '檔案室暫時應接不暇,請稍候片刻再試一次。',
       errGeneric: '生成失敗,檔案室暫時無法回應,請再試一次。',
       retryBtn: '重新嘗試',
@@ -447,6 +448,7 @@
       sealedStamp: 'Sealed',
       yourText: 'Your interpretation',
       noSample: 'The closing report needs Claude access to generate. Please grant access on the published page and try again.',
+      interruptedMsg: 'The cross-referencing was interrupted (the tab may have been refreshed or closed). Please try again.',
       rateLimited: 'The Archive is overwhelmed. Please wait a moment and try again.',
       errGeneric: 'Generation failed — the Archive could not respond. Please try again.',
       retryBtn: 'Try again',
@@ -480,6 +482,21 @@
 
   function persistSnapshot(){
     return { lang: state.lang, screen: state.screen, activeMyth: state.activeMyth, consumed: state.consumed, finale: state.finale, archive: state.archive };
+  }
+
+  const LOCAL_KEY = 'whispering-archive-state-v1';
+
+  function loadLocal(){
+    try{
+      const raw = localStorage.getItem(LOCAL_KEY);
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){ return null; }
+  }
+
+  function saveLocal(){
+    try{
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(persistSnapshot()));
+    }catch(e){}
   }
 
   function formatDate(ts){
@@ -553,6 +570,7 @@
     app.appendChild(renderFooter());
     const overlay = renderSealOverlay();
     if(overlay) app.appendChild(overlay);
+    saveLocal();
   }
 
   function renderHeader(){
@@ -913,13 +931,19 @@
     if(!state.consumed) state.consumed = {};
     if(!state.finale) state.finale = {};
     if(!state.archive) state.archive = [];
+    Object.keys(state.finale).forEach((id) => {
+      if(state.finale[id] && state.finale[id].status === 'pending'){
+        state.finale[id] = { status: 'error', text: t('interruptedMsg') };
+      }
+    });
     openAnchor = null;
     render();
   }
 
   const hot = window.claude && window.claude.hot;
   if(hot && hot.snapshot) hot.snapshot(() => persistSnapshot());
-  if(hot && hot.ready) hot.ready(boot); else boot((hot && hot.data) || {});
+  if(hot && hot.ready) hot.ready((d) => boot((d && Object.keys(d).length) ? d : loadLocal()));
+  else boot((hot && hot.data) || loadLocal());
 
 })();
 </script>
