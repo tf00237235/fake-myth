@@ -417,6 +417,7 @@
       archiveHeading: '案卷典藏',
       copyBtn: '複製文字',
       copiedLabel: '已複製',
+      copyFailedLabel: '複製失敗,請手動選取',
       dLabelContent: '內容說明',
       disclaimerContent: '本頁的詮釋與結案報告皆為 AI 即時生成的虛構創作,僅供娛樂,不代表任何真實宗教、文化或神話傳統的正式解讀,亦不構成任何形式的建議。',
       dLabelUsage: '用量說明',
@@ -456,6 +457,7 @@
       archiveHeading: 'Case Archive',
       copyBtn: 'Copy text',
       copiedLabel: 'Copied',
+      copyFailedLabel: 'Copy failed \u2014 select manually',
       dLabelContent: 'Content note',
       disclaimerContent: 'The interpretations and closing reports on this page are fictional content generated live by an AI, for entertainment only \u2014 they do not represent an authoritative account of any real religion, culture, or mythological tradition, and do not constitute advice of any kind.',
       dLabelUsage: 'Usage note',
@@ -486,14 +488,39 @@
     }catch(e){ return ''; }
   }
 
+  function legacyCopy(text){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    }catch(e){ return false; }
+  }
+
   function copyText(text, btn){
-    if(!(navigator.clipboard && navigator.clipboard.writeText)) return;
     const original = btn.textContent;
-    navigator.clipboard.writeText(text).then(() => {
+    function succeed(){
       btn.textContent = t('copiedLabel');
       btn.disabled = true;
       setTimeout(() => { btn.textContent = original; btn.disabled = false; }, 1500);
-    }).catch(() => {});
+    }
+    function fail(){
+      if(legacyCopy(text)){ succeed(); return; }
+      btn.textContent = t('copyFailedLabel');
+      setTimeout(() => { btn.textContent = original; }, 2000);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(succeed).catch(fail);
+    } else {
+      fail();
+    }
   }
 
   function buildFinalePrompt(myth, entries){
